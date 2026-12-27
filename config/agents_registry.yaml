@@ -1,0 +1,69 @@
+# ---------------------------------------------------------------------------
+# AGENT REGISTRY (the "AI inventory")
+# Every agent the system may run is listed here with its owner, purpose,
+# risk tier, and the ONLY actions it is allowed to take. The control plane
+# refuses any action that is not listed. No agent may take a credit decision.
+# ---------------------------------------------------------------------------
+version: 1
+agents:
+  intake_agent:
+    owner: "Credit operations lead"
+    purpose: "Check the file is complete and read the financial statements"
+    risk_tier: low
+    model: none            # deterministic code
+    allowed_actions: [read:application_file, write:extracted_data]
+
+  spreading_agent:
+    owner: "Credit analytics lead"
+    purpose: "Compute ratios from extracted figures"
+    risk_tier: medium
+    model: none
+    allowed_actions: [read:extracted_data, write:ratios]
+
+  banking_agent:
+    owner: "Credit analytics lead"
+    purpose: "Analyse bank statement and GST turnover"
+    risk_tier: medium
+    model: none
+    allowed_actions: [read:application_file, read:extracted_data, write:banking_metrics]
+
+  policy_agent:
+    owner: "Credit policy head"
+    purpose: "Compare metrics with the lending policy and list deviations"
+    risk_tier: high
+    model: none
+    allowed_actions: [read:policy, read:ratios, read:banking_metrics, read:extracted_data, write:policy_flags]
+
+  risk_agent:
+    owner: "Credit risk head"
+    purpose: "Group flags into risks and suggest questions and mitigants to consider"
+    risk_tier: medium
+    model: none
+    allowed_actions: [read:policy_flags, read:ratios, read:banking_metrics, write:risk_register]
+
+  memo_agent:
+    owner: "Credit analytics lead"
+    purpose: "Draft the credit memo from verified facts only"
+    risk_tier: high
+    model: llm             # mock by default; Gemini free tier optional
+    allowed_actions: [read:facts, read:policy_flags, read:risk_register, write:memo_draft]
+
+  verifier_agent:
+    owner: "Model risk / internal audit"
+    purpose: "Check every number and flag in the memo against the facts"
+    risk_tier: high
+    model: none
+    allowed_actions: [read:facts, read:policy_flags, read:memo_draft, write:verification]
+
+  monitor_agent:
+    owner: "Model risk / internal audit"
+    purpose: "Watch run-level metrics and raise alerts"
+    risk_tier: medium
+    model: none
+    allowed_actions: [read:traces, read:run_summary, write:alerts]
+
+# Actions that NO agent may ever hold. Only a named human can do these.
+human_only_actions:
+  - write:credit_decision
+  - write:policy
+  - write:sanction_letter

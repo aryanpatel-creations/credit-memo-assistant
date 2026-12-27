@@ -1,0 +1,9 @@
+.venv
+var
+output
+traces
+inbox
+outbox
+public_data/annual_reports
+.env
+__pycache__

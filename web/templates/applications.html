@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h1>Applications</h1>
+<table><tr><th>Application</th><th>Borrower</th><th>Sector</th><th>Amount (INR lakh)</th><th>Flags</th><th>Status</th><th>Reason</th></tr>
+{% for a in rows %}<tr><td><a href="{{ url_for('app_detail', app_id=a.app_id) }}">{{ a.app_id }}</a></td><td>{{ a.borrower|mask }}</td>
+<td>{{ a.sector }}</td><td>{{ a.amount_lakh }}</td><td>{{ a.nflags }}</td><td><span class="pill">{{ a.status }}</span></td><td class="muted">{{ a.status_reason|mask }}</td></tr>{% endfor %}
+</table>{% endblock %}

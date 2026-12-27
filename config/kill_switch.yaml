@@ -1,0 +1,18 @@
+# Kill switch. Set agentic_processing to "off" to stop all agents at once.
+# Every application then goes to the manual queue and the old process runs.
+agentic_processing: "on"
+
+# Suspend one agent without stopping the rest. Example: [memo_agent]
+# A suspended memo agent means: facts and flags are still produced,
+# but the analyst writes the memo by hand from templates/manual_memo_template.md.
+suspended_agents: []
+
+# The monitor agent recommends suspension when the verifier fails more
+# often than this share of memos in a run. A human makes the final call.
+verifier_fail_alert_threshold: 0.20
+
+# Monitor agent alert thresholds (a person decides what to do about an alert)
+monitoring:
+  low_confidence_alert_rate: 0.30   # share of files in a run with low-confidence extraction
+  override_alert_rate: 0.20         # share of human reviews that found a problem with the draft
+  override_min_reviews: 10          # do not alert on tiny samples

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<h1>Privacy (DPDP)</h1>
+<p class="muted">Document retention: {{ cfg.document_retention_days }} days (config/privacy.yaml). Settings are illustrative; the bank's DPO and legal team decide the real ones.</p>
+<h2>Data principal requests</h2>
+<form method="post" class="card" style="max-width:560px"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="request">
+<label>Application ID</label><input name="app_id" required><label>Request</label><select name="kind"><option value="access">Access (export what we hold, masked)</option><option value="erasure">Erasure</option></select>
+<label>Note</label><input name="note" style="width:100%"><p><button>Process request</button></p></form>
+<table><tr><th>#</th><th>Application</th><th>Kind</th><th>By</th><th>Status</th><th>Result</th><th>When</th></tr>{% for r in requests %}<tr><td>{{ r.id }}</td><td>{{ r.app_id }}</td><td>{{ r.kind }}</td><td>{{ r.requested_by }}</td><td><span class="pill">{{ r.status }}</span></td><td class="muted">{{ r.note }}</td><td class="muted">{{ r.completed_at }}</td></tr>{% endfor %}</table>
+<h2>Retention job</h2><form method="post" class="card"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="retention">
+<label><input type="checkbox" name="dry" value="yes" checked> Dry run (show what would be deleted)</label><p><button>Run retention</button></p></form>
+<h2>Consents recorded at intake</h2><table><tr><th>Application</th><th>Reference</th><th>Purpose</th><th>Scope</th><th>Given</th><th>Expires</th></tr>{% for c in consents %}<tr><td>{{ c.app_id }}</td><td>{{ c.consent_ref }}</td><td>{{ c.purpose }}</td><td class="muted">{{ c.scope }}</td><td class="muted">{{ c.given_at }}</td><td class="muted">{{ c.expires_at }}</td></tr>{% endfor %}</table>
+<h2>Incident register</h2><form method="post" class="card" style="max-width:560px"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="incident">
+<label>Title</label><input name="title" required style="width:100%"><label>Severity</label><select name="severity"><option>LOW</option><option>MEDIUM</option><option>HIGH</option></select>
+<label>Personal data involved?</label><select name="personal"><option value="no">No</option><option value="yes">Yes</option></select><label>Note</label><input name="note" style="width:100%"><p><button>Log incident</button></p></form>
+<table><tr><th>#</th><th>Opened</th><th>By</th><th>Title</th><th>Severity</th><th>Personal data</th><th>Status</th></tr>{% for i in incidents %}<tr><td>{{ i.id }}</td><td class="muted">{{ i.opened_at }}</td><td>{{ i.opened_by }}</td><td>{{ i.title }}</td><td>{{ i.severity }}</td><td>{{ 'yes' if i.personal_data else 'no' }}</td><td>{{ i.status }}</td></tr>{% endfor %}</table>
+{% endblock %}

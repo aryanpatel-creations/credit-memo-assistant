@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{ a.app_id }} - {{ a.borrower|mask }}</h1>
+<p><span class="pill">{{ a.status }}</span> <span class="muted">{{ a.status_reason|mask }} | received {{ a.received_at }} via {{ a.source }}</span></p>
+{% if flags %}<h2>Policy and data-quality flags</h2><table><tr><th>Code</th><th>Severity</th><th>Observed</th><th>Required</th></tr>
+{% for f in flags %}<tr><td>{{ f.code }}</td><td><span class="pill {{ f.severity }}">{{ f.severity }}</span></td><td>{{ f.observed|mask }}</td><td>{{ f.operator }} {{ f.threshold }}</td></tr>{% endfor %}</table>{% endif %}
+{% if fields %}<h2>Figures to check against the documents</h2><table><tr><th>Year</th><th>Field</th><th>Value (INR lakh)</th><th>Confidence</th><th>How matched</th><th>Label seen</th></tr>
+{% for x in fields %}<tr><td>{{ x.fy }}</td><td>{{ x.field }}</td><td>{{ '%.2f'|format(x.value) }}</td><td>{{ '%.0f'|format(x.confidence*100) }}%</td><td>{{ x.method }}</td><td>{{ x.label_seen }}</td></tr>{% endfor %}</table>{% endif %}
+
+{% if memo %}<h2>Draft memo (version {{ memo.version }}, by {{ memo.author }}) <span class="pill {{ memo.verifier_status }}">verifier {{ memo.verifier_status }}</span></h2>
+<p class="muted">code {{ memo.code_version }} | policy {{ memo.policy_version }} | prompt {{ memo.prompt_version }} | model {{ memo.model }} | sha256 {{ memo.sha256[:12] }}...</p>
+<div class="memo">{{ memo.text|md }}</div>{% endif %}
+
+{% if session.user.role == 'analyst' and a.status in ['READY_FOR_HUMAN_REVIEW','INFO_REQUESTED'] and memo %}
+<h2>Analyst (maker)</h2>
+<details class="card"><summary>Edit the memo text (every number is re-verified on save)</summary>
+<form method="post" action="{{ url_for('app_edit', app_id=a.app_id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<textarea name="text" rows="22">{{ memo.text }}</textarea><p><button>Save new version</button></p></form></details>
+<form method="post" action="{{ url_for('app_submit', app_id=a.app_id) }}" class="card"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Quality of the draft</label><select name="quality"><option>Usable as drafted</option><option>Usable after edits</option><option>Not usable</option></select>
+<label>Corrections made</label><input name="corrections" type="number" min="0" value="0">
+<label>Did you find a wrong number or flag?</label><select name="wrong"><option value="no">No</option><option value="yes">Yes</option></select>
+<label>Did you find a risk the system missed?</label><select name="missed"><option value="no">No</option><option value="yes">Yes</option></select>
+<label>Comments for the officer</label><textarea name="comments" rows="3"></textarea>
+<p><button>Submit to credit officer</button></p></form>{% endif %}
+
+{% if session.user.role == 'officer' and a.status == 'SUBMITTED_TO_OFFICER' %}
+<h2>Credit officer (checker)</h2>
+<form method="post" action="{{ url_for('app_decide', app_id=a.app_id) }}" class="card"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Your decision</label><select name="decision">{% for d in decisions_list %}<option>{{ d }}</option>{% endfor %}</select>
+<label>Conditions / covenants</label><textarea name="conditions" rows="3"></textarea>
+<label>Comments</label><textarea name="comments" rows="3"></textarea>
+<p><button>Record decision</button></p><p class="muted">You cannot decide a file you submitted yourself.</p></form>{% endif %}
+
+{% if session.user.role in ['officer','analyst'] and memo %}<p><a href="{{ url_for('explanation', app_id=a.app_id) }}">Principal factors (for explaining the outcome to the borrower)</a></p>{% endif %}
+
+{% if decisions %}<h2>Maker-checker record</h2><table><tr><th>Memo v.</th><th>Maker (analyst)</th><th>Checker (officer)</th><th>Decision</th><th>Conditions</th><th>Draft quality</th><th>When</th></tr>
+{% for d in decisions %}<tr><td>{{ d.memo_version }}</td><td>{{ d.maker }}</td><td>{{ d.checker or '-' }}</td><td>{{ d.decision or 'pending' }}</td><td>{{ d.conditions or '' }}</td><td>{{ d.draft_quality }}</td><td class="muted">{{ d.created_at }}</td></tr>{% endfor %}</table>{% endif %}
+
+{% if docs and session.user.role in ['analyst','officer'] %}<h2>Source documents (decrypted on request, access is logged)</h2>
+<p>{% for d in docs %}<a href="{{ url_for('document', app_id=a.app_id, name=d) }}">{{ d }}</a>{% if not loop.last %} | {% endif %}{% endfor %}</p>{% endif %}
+
+<h2>Memo versions</h2><table><tr><th>Version</th><th>Author</th><th>Verifier</th><th>Model</th><th>When</th></tr>
+{% for m in memos %}<tr><td>{{ m.version }}</td><td>{{ m.author }}</td><td><span class="pill {{ m.verifier_status }}">{{ m.verifier_status }}</span></td><td>{{ m.model }}</td><td class="muted">{{ m.created_at }}</td></tr>{% endfor %}</table>
+
+<h2>Audit trail (latest 40 events)</h2><table><tr><th>#</th><th>When</th><th>Actor</th><th>Event</th><th>Detail</th></tr>
+{% for e in events|reverse %}<tr><td>{{ e.seq }}</td><td class="muted">{{ e.ts }}</td><td>{{ e.actor }}</td><td>{{ e.event }}</td><td class="muted">{{ e.detail|mask|truncate(140) }}</td></tr>{% endfor %}</table>
+{% endblock %}

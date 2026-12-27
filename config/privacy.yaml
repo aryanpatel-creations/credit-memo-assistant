@@ -1,0 +1,5 @@
+# Data-protection settings (illustrative - the bank's DPO and legal team set the real values)
+document_retention_days: 365        # loan documents deleted after this, unless under legal hold
+erasure_blocked_when_decided: true  # a recorded credit decision is kept as a legal record
+purposes:
+  - "Credit assessment of this loan application"

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h1>Dashboard</h1>
+{% if ks.agentic_processing != 'on' %}<div class="banner"><b>KILL SWITCH ON</b>: agents are stopped; files go to the manual process.</div>{% endif %}
+{% if ks.suspended_agents %}<div class="flash">Suspended agents: {{ ks.suspended_agents|join(', ') }}</div>{% endif %}
+<div class="grid">{% for s, n in counts.items() %}<div class="kpi"><b>{{ n }}</b>{{ s }}</div>{% endfor %}
+<div class="kpi"><b>{{ jobs.get('QUEUED',0) + jobs.get('RETRY',0) }}</b>jobs waiting</div>
+<div class="kpi"><b>{{ jobs.get('DEAD',0) }}</b>jobs failed (need a person)</div></div>
+<h2>My work queue</h2>
+{% if queue %}<table><tr><th>Application</th><th>Borrower</th><th>Sector</th><th>Amount (INR lakh)</th><th>Status</th><th>Since</th></tr>
+{% for a in queue %}<tr><td><a href="{{ url_for('app_detail', app_id=a.app_id) }}">{{ a.app_id }}</a></td><td>{{ a.borrower|mask }}</td><td>{{ a.sector }}</td>
+<td>{{ a.amount_lakh }}</td><td><span class="pill">{{ a.status }}</span></td><td class="muted">{{ a.updated_at }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">Nothing waiting for your role.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+# Industry reference points shown in the memo. INFORMATION ONLY - not policy thresholds.
+# Every value must carry its public source. Extend from RBI's DBIE corporate-sector tables.
+source_note: "RBI aggregate statistics for Indian companies; a borrower is not expected to match them exactly."
+items:
+  - name: "Interest coverage, non-govt non-financial PRIVATE limited companies, FY2024-25 (aggregate)"
+    metric: interest_coverage
+    value: 3.2
+    source: "RBI press release, 13 Apr 2026: https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62557"
+  - name: "Interest coverage, non-govt non-financial PUBLIC limited companies, manufacturing, FY2024-25"
+    metric: interest_coverage
+    value: 6.8
+    source: "RBI press release: https://rbi.org.in/SCRIPts/BS_PressReleaseDisplay.aspx?prid=62475"
+  - name: "Interest coverage, non-govt non-financial PUBLIC limited companies, services, FY2024-25"
+    metric: interest_coverage
+    value: 3.4
+    source: "RBI press release: https://rbi.org.in/SCRIPts/BS_PressReleaseDisplay.aspx?prid=62475"

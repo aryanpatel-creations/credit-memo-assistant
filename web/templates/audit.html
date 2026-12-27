@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Audit log</h1>
+<div class="card {{ 'PASS' if ok else 'FAIL' }}">{% if ok %}Hash chain verified: all {{ n }} events intact.{% else %}<b>CHAIN BROKEN</b> at event #{{ bad }} - an earlier record was edited or deleted.{% endif %}</div>
+<form method="get"><label>Filter by application</label><input name="app_id" value="{{ app_id }}"> <button>Filter</button></form>
+<table><tr><th>#</th><th>When</th><th>Actor</th><th>Event</th><th>Application</th><th>Detail</th><th>Hash</th></tr>
+{% for e in rows %}<tr><td>{{ e.seq }}</td><td class="muted">{{ e.ts }}</td><td>{{ e.actor }}</td><td>{{ e.event }}</td><td>{{ e.app_id or '' }}</td><td class="muted">{{ e.detail|mask|truncate(160) }}</td><td class="muted">{{ e.hash[:10] }}</td></tr>{% endfor %}</table>
+{% endblock %}

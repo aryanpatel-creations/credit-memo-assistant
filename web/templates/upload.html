@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Upload a loan file</h1>
+<form method="post" enctype="multipart/form-data" class="card" style="max-width:560px"><input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label>Zip with application.json, financials.pdf, bank_statement.csv or .json, gst_summary.csv, kyc_declaration.txt</label>
+<input type="file" name="file" accept=".zip" required><p><button>Upload and process</button></p>
+<p class="muted">Same checks as e-mail intake: safe zip, allowed file types, size limits, no duplicate application IDs, consent recorded. Documents are stored encrypted.</p></form>
+{% endblock %}

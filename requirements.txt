@@ -1,0 +1,21 @@
+# Core
+pdfplumber>=0.11
+reportlab>=4.0
+pyyaml>=6.0
+pandas>=2.0
+openpyxl>=3.1
+python-dotenv>=1.0
+cryptography>=42        # encryption at rest
+flask>=3.0              # web app
+markdown>=3.5           # memo rendering in the web app
+pytest>=8.0
+
+# Scanned documents (OCR). Also install the Tesseract program and Poppler:
+#   Windows: Tesseract installer from the UB Mannheim build; Poppler for Windows; add both to PATH
+#   Mac:     brew install tesseract poppler      Linux: apt install tesseract-ocr poppler-utils
+pytesseract>=0.3.10
+pdf2image>=1.17
+opencv-python-headless>=4.8   # only for make_messy_applications.py (makes the scanned test files)
+
+# Optional: only if you set LLM_MODE=gemini in .env
+# google-genai>=1.0

@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block body %}
+<h1>Administration</h1>
+<h2>Kill switch and agent suspension</h2>
+<form method="post" class="card"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="killswitch">
+<label>Agentic processing</label><select name="state"><option value="on" {% if ks.agentic_processing=='on' %}selected{% endif %}>on</option><option value="off" {% if ks.agentic_processing!='on' %}selected{% endif %}>OFF (all files to manual process)</option></select>
+<label>Suspend individual agents</label>{% for a in agents %}<label style="display:inline-block;margin-right:12px"><input type="checkbox" name="suspend" value="{{ a }}" {% if a in (ks.suspended_agents or []) %}checked{% endif %}> {{ a }}</label>{% endfor %}
+<label>Reason (recorded in the audit log)</label><input name="reason" required style="width:100%"><p><button>Save</button></p></form>
+
+<h2>Monitoring (latest run)</h2>{% if monitor %}<table>{% for k, v in monitor.items() if k != 'alerts' %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</table>
+{% for al in monitor.alerts %}<div class="flash">ALERT: {{ al }}</div>{% endfor %}{% else %}<p class="muted">No runs yet.</p>{% endif %}
+
+<h2>Job queue</h2><p>{% for s, n in jobs.items() %}<span class="pill">{{ s }}: {{ n }}</span> {% endfor %}</p>
+{% if dead %}<table><tr><th>Job</th><th>Application</th><th>Attempts</th><th>Last error</th><th></th></tr>{% for j in dead %}<tr><td>{{ j.id }}</td><td>{{ j.app_id }}</td><td>{{ j.attempts }}</td><td class="muted">{{ j.last_error }}</td>
+<td><form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="retry_job"><input type="hidden" name="job_id" value="{{ j.id }}"><button>Retry</button></form></td></tr>{% endfor %}</table>{% endif %}
+
+<h2>Lending policy (maker-checker)</h2>
+<table><tr><th>Version</th><th>Status</th><th>Proposed by</th><th>Approved by</th><th>Note</th><th></th></tr>{% for p in policies %}<tr><td>{{ p.version }}</td><td><span class="pill">{{ p.status }}</span></td><td>{{ p.proposed_by }}</td><td>{{ p.approved_by or '' }}</td><td class="muted">{{ p.note or '' }}</td>
+<td>{% if p.status=='PROPOSED' and p.proposed_by != session.user.username %}<form method="post" style="display:inline"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="approve_policy"><input type="hidden" name="version" value="{{ p.version }}"><button>Approve</button></form>
+<form method="post" style="display:inline"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="reject_policy"><input type="hidden" name="version" value="{{ p.version }}"><input name="reason" placeholder="reason"><button class="secondary">Reject</button></form>{% elif p.status=='PROPOSED' %}<span class="muted">needs a different admin</span>{% endif %}</td></tr>{% endfor %}</table>
+<details class="card"><summary>Propose a policy change</summary><form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="propose_policy">
+<textarea name="yaml" rows="20">{{ policy_text }}</textarea><label>Why this change</label><input name="note" style="width:100%" required><p><button>Propose</button></p></form></details>
+
+<h2>Users</h2><table><tr><th>User</th><th>Role</th><th>Active</th><th>Created</th><th></th></tr>{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ 'yes' if u.active else 'no' }}</td><td class="muted">{{ u.created_at }}</td>
+<td>{% if u.active and u.username != session.user.username %}<form method="post"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="deactivate"><input type="hidden" name="username" value="{{ u.username }}"><button class="secondary">Deactivate</button></form>{% endif %}</td></tr>{% endfor %}</table>
+<form method="post" class="card" style="max-width:520px"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="create_user">
+<label>Username</label><input name="username" required><label>Role</label><select name="role">{% for r, d in roles.items() %}<option value="{{ r }}">{{ r }} - {{ d }}</option>{% endfor %}</select>
+<label>Temporary password (10+ characters)</label><input name="password" type="password" required><p><button>Create user</button></p></form>
+{% endblock %}

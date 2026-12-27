@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>Principal factors - {{ a.app_id }}</h1>
+<p class="muted">For the officer to explain the outcome in plain language. Review and adapt before sharing; the decision and its wording are the officer's.</p>
+<div class="card"><p><b>Outcome:</b> {{ d.decision if d and d.decision else 'not yet decided' }}</p>
+<h2>Factors that weighed against the request</h2>{% if f.negative %}<ul>{% for x in f.negative %}<li>{{ x|mask }}</li>{% endfor %}</ul>{% else %}<p>None identified by the automated checks.</p>{% endif %}
+<h2>Factors in favour</h2>{% if f.positive %}<ul>{% for x in f.positive %}<li>{{ x }}</li>{% endfor %}</ul>{% else %}<p>None identified by the automated checks.</p>{% endif %}
+{% if f.internal %}<p class="muted">Internal data-quality checks on this file ({{ f.internal|join(', ') }}) are about how the documents were read. They are not reasons to give the borrower; resolve them before deciding.</p>{% endif %}
+</div>{% endblock %}

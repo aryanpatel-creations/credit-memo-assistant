@@ -1,0 +1,33 @@
+# Runs on every push and pull request (free for public repositories on GitHub).
+# NOTE: written for this project but not run by its author; check the first run's log.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System packages (OCR and PDF rendering)
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr poppler-utils
+      - name: Python packages
+        run: pip install -r requirements.txt bandit pip-audit
+      - name: Build synthetic and messy test data
+        run: |
+          python make_synthetic_applications.py
+          python make_inbox_samples.py
+          python make_messy_applications.py
+      - name: Tests (foundation, inputs, controls, automation, web, red team, ops)
+        run: python -m pytest -q tests/
+      - name: Golden set, robustness set and quality gate
+        run: |
+          python run_pipeline.py --fresh
+          python evaluate.py
+          python run_pipeline.py --source data/robustness
+          python ci_gate.py
+      - name: Security scan of our code (bandit)
+        run: bandit -q -r . -x ./tests,./.venv -ll
+      - name: Known-vulnerability scan of dependencies (pip-audit)
+        run: pip-audit -r requirements.txt || true   # report; a bank would make this blocking

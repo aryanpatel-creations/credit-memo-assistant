@@ -1,0 +1,20 @@
+# Optional: web app + worker + inbox watcher sharing the same data folders.
+# Start: docker compose up --build    then open http://localhost:5000
+# Create users first:  docker compose run --rm web python manage_users.py demo
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: [./var:/app/var, ./output:/app/output, ./config:/app/config]
+    env_file: [.env]
+  worker:
+    build: .
+    command: python worker.py
+    volumes: [./var:/app/var, ./output:/app/output, ./config:/app/config, ./traces:/app/traces]
+    env_file: [.env]
+  watcher:
+    build: .
+    command: python watch_inbox.py
+    volumes: [./var:/app/var, ./output:/app/output, ./config:/app/config, ./traces:/app/traces,
+              ./inbox:/app/inbox, ./outbox:/app/outbox]
+    env_file: [.env]

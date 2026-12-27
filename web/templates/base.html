@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Credit Memo Assistant{% endblock %}</title>
+<style>
+:root{--navy:#1F3864;--blue:#2E75B6;--line:#d6dde6;--soft:#f3f6fa;--warn:#fff4e0;--bad:#fde8e8;--ok:#e8f4ea}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:#1d2330;background:#fff}
+header{background:var(--navy);color:#fff;padding:10px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;opacity:.9}header a:hover{opacity:1;text-decoration:underline}
+header .brand{font-weight:700;margin-right:12px}header .who{margin-left:auto;font-size:13px;opacity:.85}
+main{max-width:1150px;margin:22px auto;padding:0 22px}h1{font-size:22px;color:var(--navy);margin:.2em 0 .6em}
+h2{font-size:17px;color:var(--blue);margin:1.4em 0 .5em}table{border-collapse:collapse;width:100%;margin:.4em 0 1em}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--soft)}.flash{background:var(--warn);border-left:4px solid #e8a33d;padding:8px 12px;margin:0 0 12px}
+.banner{background:var(--bad);border-left:4px solid #c00;padding:8px 12px;margin-bottom:14px}
+.card{border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:10px 0;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--soft);border-radius:6px;padding:10px}.kpi b{display:block;font-size:22px;color:var(--navy)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--soft);border:1px solid var(--line)}
+.HIGH{background:var(--bad)}.MEDIUM{background:var(--warn)}.PASS{background:var(--ok)}.FAIL{background:var(--bad)}
+input,select,textarea{font:inherit;padding:6px;border:1px solid #b9c3cf;border-radius:4px;max-width:100%}
+textarea{width:100%}button{font:inherit;background:var(--blue);color:#fff;border:0;border-radius:4px;padding:7px 14px;cursor:pointer}
+button.secondary{background:#6b7785}label{display:block;margin:6px 0 2px;font-size:13px;color:#445}
+.memo{border:1px solid var(--line);padding:6px 16px;border-radius:6px;background:#fcfdff}.muted{color:#667;font-size:13px}
+</style></head><body>
+<header><span class="brand">Credit Memo Assistant</span>
+{% if session.user %}
+<a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('applications') }}">Applications</a>
+{% if session.user.role in ['rm','analyst'] %}<a href="{{ url_for('upload') }}">Upload</a>{% endif %}
+{% if session.user.role == 'admin' %}<a href="{{ url_for('admin') }}">Admin</a><a href="{{ url_for('privacy_page') }}">Privacy</a>{% endif %}
+{% if session.user.role in ['auditor','admin'] %}<a href="{{ url_for('audit_page') }}">Audit</a>{% endif %}
+<span class="who">{{ session.user.username }} ({{ session.user.role }})
+<form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secondary" style="padding:2px 8px;margin-left:8px">Log out</button></form></span>
+{% endif %}</header>
+<main>
+<div class="banner">SYNTHETIC DATA - student pilot. Drafts are prepared by an AI-assisted system; only people make credit decisions.</div>
+{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main></body></html>

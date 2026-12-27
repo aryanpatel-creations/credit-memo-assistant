@@ -1,0 +1,104 @@
+# ---------------------------------------------------------------------------
+# ILLUSTRATIVE LENDING POLICY - FOR A STUDENT PROJECT ONLY
+# This is NOT the policy of any real bank. Thresholds are teaching values.
+# Where a threshold echoes a published benchmark, the note says where it
+# comes from. Replace every value with the policy of the bank you work with.
+# ---------------------------------------------------------------------------
+version: "0.2"
+policy_name: "Illustrative MSME Term Loan / Working Capital Policy v0.2"
+owner: "Credit Policy (fictional)"
+effective_from: "2026-12-01"
+
+required_documents:
+  - application.json        # borrower profile, loan request, collateral, existing loans
+  - financials.pdf          # 2 years audited P&L and balance sheet
+  - bank_statement.csv|bank_statement.json   # 12 months; CSV export OR Account Aggregator deposit JSON
+  - gst_summary.csv         # last 12 months GSTR-3B taxable turnover
+  - kyc_declaration.txt     # KYC completed declaration from the branch
+
+rules:
+  - code: DSCR_BELOW_MIN
+    metric: dscr
+    operator: ">="
+    threshold: 1.25
+    severity: HIGH
+    note: "Screening DSCR on the latest year. 1.25 is a commonly quoted benchmark for business term loans in India; lenders vary."
+
+  - code: DSCR_PROJ_AVG_BELOW_MIN
+    metric: dscr_proj_avg
+    operator: ">="
+    threshold: 1.25
+    severity: HIGH
+    note: "Average projected DSCR over the loan tenor (CMA projections, reducing-balance interest). Teaching value."
+
+  - code: DSCR_PROJ_MIN_BELOW_FLOOR
+    metric: dscr_proj_min
+    operator: ">="
+    threshold: 1.10
+    severity: MEDIUM
+    note: "Weakest single year of projected DSCR. Teaching value."
+
+  - code: CURRENT_RATIO_BELOW_BENCHMARK
+    metric: current_ratio
+    operator: ">="
+    threshold: 1.33
+    severity: MEDIUM
+    note: "1.33 comes from the Tandon Committee second method of lending. RBI withdrew the mandatory norm in 1997; many banks still use it as a benchmark."
+
+  - code: LEVERAGE_ABOVE_MAX
+    metric: tol_tnw
+    operator: "<="
+    threshold: 3.0
+    severity: HIGH
+    note: "Teaching value. Total outside liabilities / tangible net worth."
+
+  - code: INTEREST_COVER_BELOW_MIN
+    metric: interest_coverage
+    operator: ">="
+    threshold: 2.0
+    severity: MEDIUM
+    note: "Teaching value. EBITDA / interest."
+
+  - code: COLLATERAL_COVER_BELOW_MIN
+    metric: collateral_coverage
+    operator: ">="
+    threshold: 1.25
+    severity: MEDIUM
+    note: "Teaching value. Declared collateral market value / proposed loan."
+
+  - code: CHEQUE_BOUNCES_ABOVE_MAX
+    metric: inward_bounces_12m
+    operator: "<="
+    threshold: 2
+    severity: HIGH
+    note: "Teaching value. Count of cheque/ECS returns for insufficient funds in 12 months."
+
+  - code: GST_REVENUE_MISMATCH
+    metric: gst_revenue_variance
+    operator: "<="
+    threshold: 0.15
+    severity: HIGH
+    note: "Teaching value. Absolute gap between GST turnover and reported revenue, divided by reported revenue."
+
+  - code: VINTAGE_BELOW_MIN
+    metric: vintage_years
+    operator: ">="
+    threshold: 3
+    severity: LOW
+    note: "Teaching value. Years in business."
+
+  - code: EXPOSURE_ABOVE_LIMIT
+    metric: proposed_amount_lakh
+    operator: "<="
+    threshold: 500
+    severity: HIGH
+    note: "Teaching value. Single-borrower limit for this illustrative product (INR lakh)."
+
+data_quality_checks:
+  tolerance_lakh: 0.5      # allowed rounding difference when re-adding statements
+  checks: [EBITDA_ARITHMETIC, PBT_ARITHMETIC, PAT_ARITHMETIC, BALANCE_SHEET_TALLY]
+
+human_authority:
+  # The system NEVER approves. These are the people who decide.
+  no_deviation: "Branch credit committee (fictional)"
+  with_deviation: "Regional credit committee (fictional)"
