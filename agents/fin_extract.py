@@ -123,7 +123,16 @@ def page_text(pdf_path, ocr_lang="eng"):
     from pdf2image import convert_from_path
     lines, line_conf, confs = [], {}, []
     for img in convert_from_path(str(pdf_path), dpi=300):
-        d = pytesseract.image_to_data(img, lang=ocr_lang, config="--psm 6", output_type=pytesseract.Output.DICT)
+        # Light denoise + Otsu threshold removes photocopy speckle before OCR
+        try:
+            import cv2
+            import numpy as np
+            gray = np.array(img.convert("L"))
+            _, img_ocr = cv2.threshold(cv2.GaussianBlur(gray, (3, 3), 0), 0, 255,
+                                       cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        except Exception:
+            img_ocr = img
+        d = pytesseract.image_to_data(img_ocr, lang=ocr_lang, config="--psm 6", output_type=pytesseract.Output.DICT)
         groups = {}
         for i, w in enumerate(d["text"]):
             if not w.strip() or float(d["conf"][i]) < 0:
