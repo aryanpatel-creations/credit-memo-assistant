@@ -73,7 +73,7 @@ def create_app(root=ROOT, testing=False):
     @app.template_filter("md")
     def _md(text):
         lines = [ln[2:] if ln.startswith("> ") else ln for ln in security.mask(text or "").splitlines()]
-        return Markup(markdown.markdown(str(escape("\n".join(lines))), extensions=["tables"]))
+        return Markup(markdown.markdown(str(escape("\n".join(lines))), extensions=["tables"]))  # nosec B704 - text HTML-escaped before markdown
 
     @app.before_request
     def _session():
@@ -356,8 +356,10 @@ def create_app(root=ROOT, testing=False):
         c = db()
         ok, n, bad = audit.verify(c)
         app_id = request.args.get("app_id", "").strip()
-        q = "SELECT * FROM audit_events " + ("WHERE app_id=? " if app_id else "") + "ORDER BY seq DESC LIMIT 200"
-        rows = c.execute(q, (app_id,) if app_id else ()).fetchall()  # nosec B608 - fixed SQL, value bound as parameter
+        if app_id:
+            rows = c.execute("SELECT * FROM audit_events WHERE app_id=? ORDER BY seq DESC LIMIT 200", (app_id,)).fetchall()
+        else:
+            rows = c.execute("SELECT * FROM audit_events ORDER BY seq DESC LIMIT 200").fetchall()
         audit.append(c, me(), "audit_chain_verified", None, {"ok": ok, "events": n})
         return render_template("audit.html", ok=ok, n=n, bad=bad, rows=rows, app_id=app_id)
 
